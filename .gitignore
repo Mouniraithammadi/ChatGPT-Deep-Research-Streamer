@@ -2,10 +2,12 @@
 __pycache__/
 *.py[cod]
 *$py.class
-
+openai_*.zip
 # C extensions
 *.so
-
+*.png
+cookies.json
+openai_profile/
 # Distribution / packaging
 .Python
 build/
