@@ -30,7 +30,7 @@ class ChatGPTEventStreamer:
             ).click()
         except:
             print("Deep research button not found or already enabled")
-    def start_browser(self):
+    def start_browser(self , setup=False):
         self.playwright = sync_playwright().start()
         browser = self.playwright.firefox.launch_persistent_context(
             "openai_profile",
@@ -40,10 +40,11 @@ class ChatGPTEventStreamer:
         )
         self.page = browser.new_page()
         browser.pages[0].close()
-        self.page.goto("https://chat.openai.com/", wait_until="domcontentloaded")
+        self.page.goto("https://chatgpt.com/", wait_until="domcontentloaded")
         # give the page plenty of time to load
-        self.page.wait_for_selector("#prompt-textarea", timeout=20000)
-        self._enable_chat_features()
+        if not setup:
+            self.page.wait_for_selector("#prompt-textarea", timeout=20000)
+            self._enable_chat_features()
 
     def send_main_message(self, text):
         """Send (or re-send) your main prompt, then ensure streaming starts."""
@@ -170,7 +171,7 @@ Begin immediately; do not ask for further details."""
 if __name__ == "__main__":
     streamer = ChatGPTEventStreamer(headless=True)
     streamer.start_browser()
-    streamer.page.screenshot(path="screenshot0.png")
+    # streamer.page.screenshot(path="screenshot0.png")
     # input("Press Enter to continue...")
     # first round
     events = streamer.chat(msg)
