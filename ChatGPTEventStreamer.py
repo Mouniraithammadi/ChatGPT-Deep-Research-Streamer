@@ -1,46 +1,19 @@
-msg = """Please begin searching now for the most detailed, up-to-date guides, templates, and best practices for writing a high-quality Projet de Fin d’Études (PFE) report in engineering or technical fields. I need:
-
-• A professional structure covering:  
-  – Abstract  
-  – Introduction  
-  – Literature Review  
-  – Methodology  
-  – Results  
-  – Discussion  
-  – Conclusion  
-  – References  
-  – Appendices  
-
-• Advice on academic writing style, formatting tips, and common pitfalls.  
-• Examples or ready-to-use templates if available.  
-• Sources from reputable universities, engineering schools, or professional associations.  
-• Recent publications (last 3–5 years), in English, French, or both.  
-• Coverage that’s either general across technical disciplines or tailored to mechanical, electrical, or computer science fields—whichever yields the best quality resources.
-
-Begin immediately; do not ask for further details."""
 
 
-import random
+
+
+
+
 from playwright.sync_api import sync_playwright, TimeoutError
 import time
-import json
-user_agents = [
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/114.0"
-    ]
-
-def fix_cookies(cookies):
-    cc = []
-    for cookie in cookies:
-        if str(cookie["sameSite"]).lower() == "lax":cookie["sameSite"]="Lax"
-        elif str(cookie["sameSite"]).lower() == "none":cookie["sameSite"]="None"
-        elif str(cookie["sameSite"]).lower() == "strict":cookie["sameSite"]="Strict"
-        else: cookie["sameSite"]="None"
-        cc.append(cookie)
-    return cc
+def log(*args):
+    text = " ".join(map(str, args))
+    with open("log.txt", "a") as f:
+        f.write(text + "\n")
+        f.flush()
+        print(text)
 class ChatGPTEventStreamer:
-    def __init__(self, headless=True):
+    def __init__(self, headless=False):
         self.headless = headless
         self.playwright = None
         self.page = None
@@ -50,9 +23,7 @@ class ChatGPTEventStreamer:
         self.messages = []
         self.stream = []
     def _enable_chat_features(self):
-        
         try:
-            self.page.fill("#prompt-textarea", "")
             self.page.wait_for_selector(
                 'button[data-testid="composer-button-deep-research"]',
                 timeout=5000
@@ -61,38 +32,15 @@ class ChatGPTEventStreamer:
             print("Deep research button not found or already enabled")
     def start_browser(self):
         self.playwright = sync_playwright().start()
-        # browser = self.playwright.firefox.launch_persistent_context(
-        #     "openai_profile",
-        #     headless=self.headless,
-        #     user_agent=user_agents[2],
-        #     viewport={'width': 1280, 'height': 800},
-        #     locale='en-US',
-        #     timezone_id='America/New_York' 
-            
-        # )
-        self.browser = self.playwright.firefox.launch(headless=True)  # Non-headless for stealth
-        self.context = self.browser.new_context()
-        # context = browser.new_context(
-        #     user_agent=random.choice(user_agents),
-        #     viewport={'width': 1280, 'height': 800},
-        #     locale='en-US',
-        #     timezone_id='America/New_York'
-        # )
-        
-        cookies = json.load(open("cookies.json" , "r"))
-        cookies = fix_cookies(cookies)
-        
-        self.page = self.context.new_page()
-        self.page.add_init_script("""() => {
-            Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-        }""")
-        
-        # browser.pages[0].close()
+        browser = self.playwright.firefox.launch_persistent_context(
+            "openai_profile",
+            headless=self.headless,
+            accept_downloads=True,
+            java_script_enabled=True
+        )
+        self.page = browser.new_page()
+        browser.pages[0].close()
         self.page.goto("https://chat.openai.com/", wait_until="domcontentloaded")
-        self.context.add_cookies(cookies)
-        self.page.reload(wait_until="domcontentloaded")
-        time.sleep(2)  # wait for the page to load completely
-        self.page.screenshot(path="screenshot1.png")
         # give the page plenty of time to load
         self.page.wait_for_selector("#prompt-textarea", timeout=20000)
         self._enable_chat_features()
@@ -114,7 +62,7 @@ class ChatGPTEventStreamer:
 
     def stream_events(self):
         """Aggregate and yield *only* new bits of message, activity & resources."""
-        while self.page.is_visible('button[aria-label="Stop streaming"]'):
+        while self.page.is_visible('button[aria-label="Stop streaming"]') or self.page.is_visible("div.relative > button.bg-token-main-surface-primary"):
             snapshot = {}
             # 1) main reply
             arts = self.page.query_selector_all("article")
@@ -141,8 +89,8 @@ class ChatGPTEventStreamer:
                         snapshot.setdefault("resources", []).append(href)
             else:
                 # only click the “thinking/activity” button if the flyout isn’t already open
-                if self.page.is_visible("button.bg-token-main-surface-primary"):
-                    self.page.click("button.bg-token-main-surface-primary")
+                if self.page.is_visible("div.relative > button.bg-token-main-surface-primary"):
+                    self.page.click("div.relative > button.bg-token-main-surface-primary")
 
             if snapshot:
                 yield snapshot
@@ -167,7 +115,7 @@ class ChatGPTEventStreamer:
         return ""
 
     def get_new_article_text(self, text):
-        new_text = text
+        new_text = text.strip()
         for line in self.messages:
             if line in new_text:
                 new_text = new_text.replace(line, "")
@@ -185,9 +133,9 @@ class ChatGPTEventStreamer:
             self.send_main_message(msg)
             for ev in self.stream_events():
                 events.append(ev)
-                if "message"   in ev: print("▶ MESSAGE:",   ev["message"])
-                if "activity"  in ev: print("⚙ ACTIVITY:",  ev["activity"])
-                if "resources" in ev: print("🔗 LINKS:",     ev["resources"])
+                if "message"   in ev: log("▶ MESSAGE:",   ev["message"])
+                if "activity"  in ev: log("⚙ ACTIVITY:",  ev["activity"])
+                if "resources" in ev: log("🔗 LINKS:",     ev["resources"])
             return events
         except Exception as e:
             print("Error during chat():", e)
@@ -199,19 +147,35 @@ class ChatGPTEventStreamer:
         if self.playwright:
             self.playwright.stop()
 
+msg = """Please begin searching now for the most detailed, up-to-date guides, templates, and best practices for writing a high-quality Projet de Fin d’Études (PFE) report in engineering or technical fields. I need:
 
+• A professional structure covering:  
+  – Abstract  
+  – Introduction  
+  – Literature Review  
+  – Methodology  
+  – Results  
+  – Discussion  
+  – Conclusion  
+  – References  
+  – Appendices  
+
+• Advice on academic writing style, formatting tips, and common pitfalls.  
+• Examples or ready-to-use templates if available.  
+• Sources from reputable universities, engineering schools, or professional associations.  
+• Recent publications (last 3–5 years), in English, French, or both.  
+• Coverage that’s either general across technical disciplines or tailored to mechanical, electrical, or computer science fields—whichever yields the best quality resources.
+
+Begin immediately; do not ask for further details."""
 if __name__ == "__main__":
-    streamer = ChatGPTEventStreamer()
+    streamer = ChatGPTEventStreamer(headless=True)
     streamer.start_browser()
-    streamer.page.screenshot(path="screenshot3.png")
+    streamer.page.screenshot(path="screenshot0.png")
+    # input("Press Enter to continue...")
     # first round
-    
+    events = streamer.chat(msg)
     # if ChatGPT asks “Could you clarify…?”, just call chat() again:
     while msg!="exit":
-        streamer.chat(msg)
-        streamer.page.screenshot(path="screenshot4.png")
-        msg = input("reply: ")
-        
-        
+        more = streamer.chat(input("reply: "))
 
     streamer.close()
