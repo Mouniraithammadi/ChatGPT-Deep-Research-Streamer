@@ -156,7 +156,7 @@ class Qdrant(BaseVectorDB):
                     **kwargs,
                 )
 
-                log.color_print(f"Created collection [{collection}] successfully")
+                log.color_print(stream_file = stream_file , message=f"Created collection [{collection}] successfully")
         except Exception as e:
             log.critical(f"Failed to init Qdrant collection, error info: {e}")
 

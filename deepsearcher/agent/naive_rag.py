@@ -122,6 +122,6 @@ class NaiveRAG(RAGAgent):
         summary_prompt = SUMMARY_PROMPT.format(query=query, mini_chunk_str=mini_chunk_str)
         char_response = self.llm.chat([{"role": "user", "content": summary_prompt}])
         final_answer = char_response.content
-        log.color_print("\n==== FINAL ANSWER====\n")
-        log.color_print(final_answer)
+        log.color_print(stream_file = stream_file , message="\n==== FINAL ANSWER====\n")
+        log.color_print(stream_file = stream_file , message=final_answer)
         return final_answer, all_retrieved_results, n_token_retrieval + char_response.total_tokens

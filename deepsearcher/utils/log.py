@@ -158,7 +158,7 @@ def critical(message):
     raise RuntimeError(message)
 
 
-def color_print(message, **kwargs):
+def color_print(message,stream_file ):
     """
     Print a colored message to the progress logger.
 
@@ -166,6 +166,12 @@ def color_print(message, **kwargs):
         message: The message to print.
         **kwargs: Additional keyword arguments to pass to the logger.
     """
+    
+    if stream_file:
+        stream_file.write(message + "\n")
+        stream_file.flush()
+    else:
+        pass
+    
     progress_logger.info(message)
-
 

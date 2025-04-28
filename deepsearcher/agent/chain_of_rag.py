@@ -145,7 +145,7 @@ class ChainOfRAG(RAGAgent):
         consume_tokens += n_token_route
         all_retrieved_results = []
         for collection in selected_collections:
-            log.color_print(f"<search> Search [{query}] in [{collection}]...  </search>\n")
+            log.color_print(stream_file = stream_file , message=f"<search> Search [{query}] in [{collection}]...  </search>\n")
             query_vector = self.embedding_model.embed_query(query)
             retrieved_results = self.vector_db.search_data(
                 collection=collection,
@@ -243,7 +243,7 @@ class ChainOfRAG(RAGAgent):
         all_retrieved_results = []
         token_usage = 0
         for iter in range(max_iter):
-            log.color_print(f">> Iteration: {iter + 1}\n")
+            log.color_print(stream_file = stream_file , message=f">> Iteration: {iter + 1}\n")
             followup_query, n_token0 = self._reflect_get_subquery(query, intermediate_contexts)
             intermediate_answer, retrieved_results, n_token1 = self._retrieve_and_answer(
                 followup_query
@@ -266,7 +266,7 @@ class ChainOfRAG(RAGAgent):
                 token_usage += n_token_check
 
                 if has_enough_info:
-                    log.color_print(
+                    log.color_print(stream_file = stream_file , message=
                         f"<think> Early stopping after iteration {iter + 1}: Have enough information to answer the main query. </think>\n"
                     )
                     break
@@ -293,7 +293,7 @@ class ChainOfRAG(RAGAgent):
         """
         all_retrieved_results, n_token_retrieval, additional_info = self.retrieve(query, **kwargs)
         intermediate_context = additional_info["intermediate_context"]
-        log.color_print(
+        log.color_print(stream_file = stream_file , message=
             f"<think> Summarize answer from all {len(all_retrieved_results)} retrieved chunks... </think>\n"
         )
         chat_response = self.llm.chat(
@@ -308,8 +308,8 @@ class ChainOfRAG(RAGAgent):
                 }
             ]
         )
-        log.color_print("\n==== FINAL ANSWER====\n")
-        log.color_print(chat_response.content)
+        log.color_print(stream_file = stream_file , message="\n==== FINAL ANSWER====\n")
+        log.color_print(stream_file = stream_file , message=chat_response.content)
         return (
             chat_response.content,
             all_retrieved_results,

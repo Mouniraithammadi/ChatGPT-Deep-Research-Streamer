@@ -69,7 +69,7 @@ class RAGRouter(RAGAgent):
             selected_agent_index = int(self.find_last_digit(chat_response.content)) - 1
 
         selected_agent = self.rag_agents[selected_agent_index]
-        log.color_print(
+        log.color_print(stream_file = stream_file , message=
             f"<think> Select agent [{selected_agent.__class__.__name__}] to answer the query [{query}] </think>\n"
         )
         return self.rag_agents[selected_agent_index], chat_response.total_tokens

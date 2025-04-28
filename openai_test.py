@@ -31,7 +31,6 @@ Input: they give a brand that they are trying to research about and ask about it
 
 We use RAPID api to find the influencers that have produced the most videos with this company in their video name. We count these videos using AI and show it as a data point: "6 collaboration views", tell them the view count, and give a very general general description about that those videos were primarily about.""" 
 
-results = query(Query_)
 
 
 

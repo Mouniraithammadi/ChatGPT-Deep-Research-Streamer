@@ -64,7 +64,7 @@ class CollectionRouter(BaseAgent):
             return [], 0
         if len(collection_infos) == 1:
             the_only_collection = collection_infos[0].collection_name
-            log.color_print(
+            log.color_print(stream_file = stream_file , message=
                 f"<think> Perform search [{query}] on the vector DB collection: {the_only_collection} </think>\n"
             )
             return [the_only_collection], 0
@@ -92,7 +92,7 @@ class CollectionRouter(BaseAgent):
             if self.vector_db.default_collection == collection_info.collection_name:
                 selected_collections.append(collection_info.collection_name)
         selected_collections = list(set(selected_collections))
-        log.color_print(
+        log.color_print(stream_file = stream_file , message=
             f"<think> Perform search [{query}] on the vector DB collections: {selected_collections} </think>\n"
         )
         return selected_collections, consume_tokens

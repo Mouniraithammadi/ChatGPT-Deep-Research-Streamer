@@ -62,7 +62,7 @@ class OracleDB(BaseVectorDB):
                 max=max,
                 increment=increment,
             )
-            log.color_print(f"Connected to Oracle database at {dsn}")
+            log.color_print(stream_file = stream_file , message=f"Connected to Oracle database at {dsn}")
             self.check_table()
         except Exception as e:
             log.critical(f"Failed to connect to Oracle database at {dsn}")
@@ -227,7 +227,7 @@ class OracleDB(BaseVectorDB):
         SQL = TABLES[table_name]
         try:
             self.execute(SQL)
-            log.color_print(f"Created table {table_name} in Oracle database")
+            log.color_print(stream_file = stream_file , message=f"Created table {table_name} in Oracle database")
         except Exception as e:
             log.critical(f"Failed to create table {table_name} in Oracle database, error info: {e}")
             raise
@@ -249,7 +249,7 @@ class OracleDB(BaseVectorDB):
 
             SQL = SQL_TEMPLATES["drop_collection_item"]
             self.execute(SQL, params)
-            log.color_print(f"Collection {collection} dropped")
+            log.color_print(stream_file = stream_file , message=f"Collection {collection} dropped")
         except Exception as e:
             log.critical(f"fail to drop collection, error info: {e}")
             raise
@@ -396,7 +396,7 @@ class OracleDB(BaseVectorDB):
             for batch_data in batch_datas:
                 for _data in batch_data:
                     self.insertone(data=_data)
-            log.color_print(f"Successfully insert {len(datas)} data")
+            log.color_print(stream_file = stream_file , message=f"Successfully insert {len(datas)} data")
         except Exception as e:
             log.critical(f"fail to insert data, error info: {e}")
             raise
