@@ -133,11 +133,11 @@ class ChainOfRAG(RAGAgent):
         )
         return chat_response.content, chat_response.total_tokens
 
-    def _retrieve_and_answer(self, query: str) -> Tuple[str, List[RetrievalResult], int]:
+    def _retrieve_and_answer(self, query: str , stream_file) -> Tuple[str, List[RetrievalResult], int]:
         consume_tokens = 0
         if self.route_collection:
             selected_collections, n_token_route = self.collection_router.invoke(
-                query=query, dim=self.embedding_model.dimension
+                query=query, dim=self.embedding_model.dimension , stream_file = stream_file
             )
         else:
             selected_collections = self.collection_router.all_collections
@@ -220,7 +220,7 @@ class ChainOfRAG(RAGAgent):
         has_enough_info = chat_response.content.strip().lower() == "yes"
         return has_enough_info, chat_response.total_tokens
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[RetrievalResult], int, dict]:
+    def retrieve(self, query: str, stream_file , **kwargs) -> Tuple[List[RetrievalResult], int, dict]:
         """
         Retrieves relevant documents based on the input query and iteratively refines the search.
 
@@ -246,7 +246,7 @@ class ChainOfRAG(RAGAgent):
             log.color_print(stream_file = stream_file , message=f">> Iteration: {iter + 1}\n")
             followup_query, n_token0 = self._reflect_get_subquery(query, intermediate_contexts)
             intermediate_answer, retrieved_results, n_token1 = self._retrieve_and_answer(
-                followup_query
+                followup_query , stream_file
             )
             supported_retrieved_results, n_token2 = self._get_supported_docs(
                 retrieved_results, followup_query, intermediate_answer
@@ -275,7 +275,7 @@ class ChainOfRAG(RAGAgent):
         additional_info = {"intermediate_context": intermediate_contexts}
         return all_retrieved_results, token_usage, additional_info
 
-    def query(self, query: str, **kwargs) -> Tuple[str, List[RetrievalResult], int]:
+    def query(self, query: str, stream_file , **kwargs) -> Tuple[str, List[RetrievalResult], int]:
         """
         Executes a query and returns the final answer along with all retrieved results and total token usage.
 
@@ -291,7 +291,7 @@ class ChainOfRAG(RAGAgent):
                 - List[RetrievalResult]: The list of all retrieved and deduplicated results.
                 - int: The total token usage across all iterations, including the final answer.
         """
-        all_retrieved_results, n_token_retrieval, additional_info = self.retrieve(query, **kwargs)
+        all_retrieved_results, n_token_retrieval, additional_info = self.retrieve(query, stream_file ,  **kwargs)
         intermediate_context = additional_info["intermediate_context"]
         log.color_print(stream_file = stream_file , message=
             f"<think> Summarize answer from all {len(all_retrieved_results)} retrieved chunks... </think>\n"
@@ -308,8 +308,8 @@ class ChainOfRAG(RAGAgent):
                 }
             ]
         )
-        log.color_print(stream_file = stream_file , message="\n==== FINAL ANSWER====\n")
-        log.color_print(stream_file = stream_file , message=chat_response.content)
+        
+        log.color_print(stream_file = stream_file , message=f"<answer>{chat_response.content}</answer>\n")
         return (
             chat_response.content,
             all_retrieved_results,

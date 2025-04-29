@@ -74,7 +74,7 @@ class NaiveRAG(RAGAgent):
         consume_tokens = 0
         if self.route_collection:
             selected_collections, n_token_route = self.collection_router.invoke(
-                query=query, dim=self.embedding_model.dimension
+                query=query, dim=self.embedding_model.dimension , stream_file = stream_file
             )
         else:
             selected_collections = self.collection_router.all_collections
@@ -91,7 +91,7 @@ class NaiveRAG(RAGAgent):
         all_retrieved_results = deduplicate_results(all_retrieved_results)
         return all_retrieved_results, consume_tokens, {}
 
-    def query(self, query: str, **kwargs) -> Tuple[str, List[RetrievalResult], int]:
+    def query(self, query: str, stream_file , **kwargs) -> Tuple[str, List[RetrievalResult], int]:
         """
         Query the agent and generate an answer based on retrieved documents.
 
@@ -108,7 +108,7 @@ class NaiveRAG(RAGAgent):
                 - A list of retrieved document results
                 - The total token usage
         """
-        all_retrieved_results, n_token_retrieval, _ = self.retrieve(query)
+        all_retrieved_results, n_token_retrieval, _ = self.retrieve(query , stream_file)
         chunk_texts = []
         for chunk in all_retrieved_results:
             if self.text_window_splitter and "wider_text" in chunk.metadata:
@@ -122,6 +122,5 @@ class NaiveRAG(RAGAgent):
         summary_prompt = SUMMARY_PROMPT.format(query=query, mini_chunk_str=mini_chunk_str)
         char_response = self.llm.chat([{"role": "user", "content": summary_prompt}])
         final_answer = char_response.content
-        log.color_print(stream_file = stream_file , message="\n==== FINAL ANSWER====\n")
-        log.color_print(stream_file = stream_file , message=final_answer)
+        log.color_print(stream_file = stream_file , message=f"<answer> {final_answer} </answer>\n")
         return final_answer, all_retrieved_results, n_token_retrieval + char_response.total_tokens

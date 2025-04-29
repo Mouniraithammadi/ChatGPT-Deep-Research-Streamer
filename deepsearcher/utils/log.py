@@ -173,5 +173,5 @@ def color_print(message,stream_file ):
     else:
         pass
     
-    progress_logger.info(message)
+    # progress_logger.info(message)
 

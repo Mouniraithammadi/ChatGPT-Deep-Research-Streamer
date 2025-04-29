@@ -53,7 +53,7 @@ class RAGRouter(RAGAgent):
                     "Please provide agent descriptions or set __description__ attribute for each agent class."
                 )
 
-    def _route(self, query: str) -> Tuple[RAGAgent, int]:
+    def _route(self, query: str , stream_file ) -> Tuple[RAGAgent, int]:
         description_str = "\n".join(
             [f"[{i + 1}]: {description}" for i, description in enumerate(self.agent_descriptions)]
         )
@@ -74,14 +74,14 @@ class RAGRouter(RAGAgent):
         )
         return self.rag_agents[selected_agent_index], chat_response.total_tokens
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[RetrievalResult], int, dict]:
-        agent, n_token_router = self._route(query)
-        retrieved_results, n_token_retrieval, metadata = agent.retrieve(query, **kwargs)
+    def retrieve(self, query: str, stream_file  ,**kwargs) -> Tuple[List[RetrievalResult], int, dict]:
+        agent, n_token_router = self._route(query , stream_file )
+        retrieved_results, n_token_retrieval, metadata = agent.retrieve(query, stream_file **kwargs)
         return retrieved_results, n_token_router + n_token_retrieval, metadata
 
-    def query(self, query: str, **kwargs) -> Tuple[str, List[RetrievalResult], int]:
-        agent, n_token_router = self._route(query)
-        answer, retrieved_results, n_token_retrieval = agent.query(query, **kwargs)
+    def query(self, query: str, stream_file, **kwargs) -> Tuple[str, List[RetrievalResult], int]:
+        agent, n_token_router = self._route(query , stream_file)
+        answer, retrieved_results, n_token_retrieval = agent.query(query, stream_file, **kwargs)
         return answer, retrieved_results, n_token_router + n_token_retrieval
 
     def find_last_digit(self, string):

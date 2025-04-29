@@ -117,11 +117,11 @@ class DeepSearch(RAGAgent):
         response_content = chat_response.content
         return self.llm.literal_eval(response_content), chat_response.total_tokens
 
-    async def _search_chunks_from_vectordb(self, query: str, sub_queries: List[str]):
+    async def _search_chunks_from_vectordb(self, query: str, sub_queries: List[str] , stream_file) -> Tuple[List[RetrievalResult], int]:
         consume_tokens = 0
         if self.route_collection:
             selected_collections, n_token_route = self.collection_router.invoke(
-                query=query, dim=self.embedding_model.dimension
+                query=query, dim=self.embedding_model.dimension , stream_file = stream_file
             )
         else:
             selected_collections = self.collection_router.all_collections
@@ -188,7 +188,7 @@ class DeepSearch(RAGAgent):
         response_content = chat_response.content
         return self.llm.literal_eval(response_content), chat_response.total_tokens
 
-    def retrieve(self, original_query: str, **kwargs) -> Tuple[List[RetrievalResult], int, dict]:
+    def retrieve(self, original_query: str,stream_file, **kwargs) -> Tuple[List[RetrievalResult], int, dict]:
         """
         Retrieve relevant documents from the knowledge base for the given query.
 
@@ -205,10 +205,10 @@ class DeepSearch(RAGAgent):
                 - The token usage for the retrieval operation
                 - Additional information about the retrieval process
         """
-        return asyncio.run(self.async_retrieve(original_query, **kwargs))
+        return asyncio.run(self.async_retrieve(original_query, stream_file, **kwargs))
 
     async def async_retrieve(
-        self, original_query: str, **kwargs
+        self, original_query: str, stream_file,  **kwargs
     ) -> Tuple[List[RetrievalResult], int, dict]:
         max_iter = kwargs.pop("max_iter", self.max_iter)
         ### SUB QUERIES ###
@@ -236,7 +236,7 @@ class DeepSearch(RAGAgent):
 
             # Create all search tasks
             search_tasks = [
-                self._search_chunks_from_vectordb(query, sub_gap_queries)
+                self._search_chunks_from_vectordb(query, sub_gap_queries , stream_file = stream_file)
                 for query in sub_gap_queries
             ]
             # Execute all tasks in parallel and wait for results
@@ -272,7 +272,7 @@ class DeepSearch(RAGAgent):
         additional_info = {"all_sub_queries": all_sub_queries}
         return all_search_res, total_tokens, additional_info
 
-    def query(self, query: str, **kwargs) -> Tuple[str, List[RetrievalResult], int]:
+    def query(self, query: str, stream_file,**kwargs) -> Tuple[str, List[RetrievalResult], int]:
         """
         Query the agent and generate an answer based on retrieved documents.
 
@@ -289,7 +289,7 @@ class DeepSearch(RAGAgent):
                 - A list of retrieved document results
                 - The total token usage
         """
-        all_retrieved_results, n_token_retrieval, additional_info = self.retrieve(query, **kwargs)
+        all_retrieved_results, n_token_retrieval, additional_info = self.retrieve(query, stream_file , **kwargs)
         if not all_retrieved_results or len(all_retrieved_results) == 0:
             return f"No relevant information found for query '{query}'.", [], n_token_retrieval
         all_sub_queries = additional_info["all_sub_queries"]
@@ -308,8 +308,7 @@ class DeepSearch(RAGAgent):
             mini_chunk_str=self._format_chunk_texts(chunk_texts),
         )
         chat_response = self.llm.chat([{"role": "user", "content": summary_prompt}])
-        log.color_print(stream_file = stream_file , message="\n==== FINAL ANSWER====\n")
-        log.color_print(stream_file = stream_file , message=chat_response.content)
+        log.color_print(stream_file = stream_file , message=f"<answer>{chat_response.content}</answer>\n")
         return (
             chat_response.content,
             all_retrieved_results,

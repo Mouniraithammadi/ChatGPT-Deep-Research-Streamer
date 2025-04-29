@@ -62,7 +62,7 @@ class DoclingLoader(BaseLoader):
                 documents.append(Document(page_content=chunk.text, metadata=metadata))
             return documents
         except Exception as e:
-            log.color_print(stream_file = stream_file , message=f"Error processing file {file_path}: {str(e)}")
+            log.color_print(  message=f"Error processing file {file_path}: {str(e)}")
             raise IOError(f"Failed to process file {file_path}: {str(e)}")
 
     def load_directory(self, directory: str) -> List[Document]:

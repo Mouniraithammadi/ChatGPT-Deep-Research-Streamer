@@ -39,7 +39,7 @@ class CollectionRouter(BaseAgent):
             for collection_info in self.vector_db.list_collections(dim=dim)
         ]
 
-    def invoke(self, query: str, dim: int, **kwargs) -> Tuple[List[str], int]:
+    def invoke(self, query: str, dim: int, stream_file , **kwargs) -> Tuple[List[str], int]:
         """
         Determine which collections are relevant for the given query.
 

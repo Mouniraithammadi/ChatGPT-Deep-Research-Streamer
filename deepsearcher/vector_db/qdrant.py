@@ -114,12 +114,14 @@ class Qdrant(BaseVectorDB):
     def init_collection(
         self,
         dim: int,
+        stream_file,
         collection: Optional[str] = None,
         description: Optional[str] = "",
         force_new_collection: bool = False,
         text_max_length: int = 65_535,
         reference_max_length: int = 2048,
         distance_metric: str = "Cosine",
+        
         *args,
         **kwargs,
     ):
@@ -156,7 +158,7 @@ class Qdrant(BaseVectorDB):
                     **kwargs,
                 )
 
-                log.color_print(stream_file = stream_file , message=f"Created collection [{collection}] successfully")
+                log.color_print(message=f"Created collection [{collection}] successfully")
         except Exception as e:
             log.critical(f"Failed to init Qdrant collection, error info: {e}")
 

@@ -58,7 +58,7 @@ class DoclingCrawler(BaseCrawler):
             return documents
 
         except Exception as e:
-            log.color_print(stream_file = stream_file , message=f"Error processing URL {url}: {str(e)}")
+            log.color_print(  message=f"Error processing URL {url}: {str(e)}")
             raise IOError(f"Failed to process URL {url}: {str(e)}")
 
     @property

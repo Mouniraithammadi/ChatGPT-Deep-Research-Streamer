@@ -33,4 +33,52 @@ We use RAPID api to find the influencers that have produced the most videos with
 
 
 
+# run this in a process query(Query_ , stream_file = open(stream_file_path, "a"))
+import threading
+import time
+import os 
+
+def run_query(q, stream_file_path):
+    query(q, stream_file=open(stream_file_path, "a"))
+
+
+
+
+def handle_line(line):
+    if "<think>" in line:
+        # Extract the content between <think> and </think>
+        start = line.find("<think>") + len("<think>")
+        end = line.find("</think>")
+        return {"think":line[start:end].strip()}
+    elif "answer" in line:
+        # Extract the content between <answer> and </answer>
+        start = line.find("<answer>") + len("<answer>")
+        end = line.find("</answer>")
+        return {"answer":line[start:end].strip()}
+    else:
+        # Handle other lines as needed
+        return {"other": line.strip()}
+    
+    
+def stream_file_generator(q, stream_id):
+    stream_file_path = os.path.join("streams", stream_id+".session")
+    # Create a thread to run the query
+    query_thread = threading.Thread(target=run_query, args=(q, stream_file_path , ))
+    # Start the thread
+    query_thread.start()
+    seen_lines = set()
+    while query_thread.is_alive():
+        f = open(stream_file_path, "r")
+        lines = f.readlines()
+        for line in lines:
+            if line not in seen_lines:
+                yield handle_line(line)
+                seen_lines.add(line)
+    os.remove(stream_file_path)
+for st in stream_file_generator(Query_, "test"):
+    print(st)
+    
+    
+    
+
 

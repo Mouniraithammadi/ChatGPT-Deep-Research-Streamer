@@ -57,9 +57,9 @@ class UnstructuredLoader(BaseLoader):
         use_api = api_key is not None and api_url is not None
 
         if use_api:
-            log.color_print(stream_file = stream_file , message="Using Unstructured API for document processing")
+            log.color_print(  message="Using Unstructured API for document processing")
         else:
-            log.color_print(stream_file = stream_file , message=
+            log.color_print(  message=
                 "Using local processing for documents (UNSTRUCTURED_API_KEY or UNSTRUCTURED_API_URL not set)"
             )
 
@@ -86,7 +86,7 @@ class UnstructuredLoader(BaseLoader):
                 try:
                     elements.extend(elements_from_json(filename=file_path))
                 except IOError:
-                    log.color_print(stream_file = stream_file , message=f"Error: Could not read file {filename}.")
+                    log.color_print(  message=f"Error: Could not read file {filename}.")
 
         documents = []
         for element in elements:
