@@ -6,6 +6,11 @@
 
 from playwright.sync_api import sync_playwright, TimeoutError
 import time
+
+import helpers.date_helper
+import helpers.file_helper
+import helpers.string_helper
+import helpers.validation_helper
 def log(*args):
     text = " ".join(map(str, args))
     with open("log.txt", "a") as f:
