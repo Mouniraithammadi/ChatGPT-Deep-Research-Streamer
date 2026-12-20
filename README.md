@@ -429,7 +429,7 @@ These examples illustrate the event structure. Actual content depends on the res
 The main application components are organized as follows.
 
 ```text
-deep-search/
+ChatGPT-Deep-Research-Streamer/
 │
 ├── ChatGPTEventStreamer.py    # Browser automation and event streaming
 ├── requirements.txt           # Python dependencies
@@ -463,9 +463,9 @@ The following instructions assume a reviewed and sanitized copy of the project.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Mouniraithammadi/deep-search.git
+git clone https://github.com/Mouniraithammadi/ChatGPT-Deep-Research-Streamer.git
 
-cd deep-search
+cd ChatGPT-Deep-Research-Streamer
 ```
 
 ### 2. Create a Virtual Environment
@@ -1107,3 +1107,7 @@ Data Engineering | Python Development | AI Automation
 ⭐ If you find this project useful, consider giving it a star.
 
 </div>
+
+---
+
+**Topics** · [python](https://github.com/topics/python) · [event-streaming](https://github.com/topics/event-streaming) · [retrieval-augmented-generation](https://github.com/topics/retrieval-augmented-generation)

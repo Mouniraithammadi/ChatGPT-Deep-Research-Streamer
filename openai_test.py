@@ -1,6 +1,11 @@
 from deepsearcher.configuration import Configuration, init_config
 from deepsearcher.online_query import query
 
+import helpers.date_helper
+import helpers.file_helper
+import helpers.string_helper
+import helpers.validation_helper
+
 # export OPENAI_API_KEY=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
 # export FIRECRAWL_API_KEY=fc-42f74b71ccae418e94e4c4470bb56303
 
